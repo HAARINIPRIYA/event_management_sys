@@ -1,0 +1,96 @@
+nav {
+    background-color: #333;
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: white;
+    color: #226fff;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.9);
+
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    justify-content: space-around;
+    color: #226fff;
+    max-width: 800px;
+    align-items: center;
+}
+
+.role-selection {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 20px;
+}
+
+.role-box {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    width: 250px;
+    transition: transform 0.3s;
+    border: 2px solid #226fff;
+}
+
+.role-box:hover {
+    transform: scale(1.05);
+}
+
+.role-box img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    margin-bottom: 15px;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.admin-btn {
+    background: #226fff;
+    color: white;
+}
+
+.user-btn {
+    background: #226fff;
+    color: white;
+}
+
+.admin-btn:hover {
+    background: #013ba7;
+}
+
+.user-btn:hover {
+    background: #013ba7;
+}

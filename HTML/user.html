@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Management</title>
+    <link rel="stylesheet" href="../CSS/user.css">
+    <link rel="stylesheet" href="../CSS/navbar.css">
+</head>
+<body>
+    <body>
+        <nav>
+            <div class="nav-logo">
+                <p>Event.io</p>
+            </div>
+            <div class="nav-content">
+                <a href="./index.html">Home</a>
+            </div>
+            <div class="nav-content">
+                <a href="./admin.html">Create Event</a>
+            </div>
+            <div class="nav-content">
+                <a href="./user.html">View Events</a>
+            </div>
+            <div class="nav-content">
+                <a href="./index.html#about">About</a>
+            </div>
+            <div class="nav-content">
+                <a href="./contact.html">Contact</a>
+            </div>
+            <div class="nav-signup">
+                <a href="./Signup.html">Register</a>
+            </div>
+        </nav>
+
+    <div class="container">
+        <h1>Welcome to Event Management</h1>
+        <p>This is a platform for managing events. You can view and register for upcoming events.</p>
+
+        <h2>Upcoming Events</h2>
+        <p id="noEventsMsg" style="text-align: center; color: gray;">No events available</p>
+        <div id="eventList"></div>
+    </div>
+
+    <!-- Registration Form Modal -->
+    <div id="registrationModal" class="modal">
+        <div class="modal-close-icon" onclick="closeModal()"></div>
+        <h2>Register for <span id="eventTitle"></span></h2>
+        <div class="modal-input-group">
+            <input type="text" id="name" placeholder="Your Name" required>
+            <label for="name">Your Name</label>
+        </div>
+        <div class="modal-input-group">
+            <input type="email" id="email" placeholder="Your Email" required>
+            <label for="email">Your Email</label>
+        </div>
+        <div class="modal-input-group">
+            <input type="tel" id="phone" placeholder="Your Phone Number">
+            <label for="phone">Your Phone Number (Optional)</label>
+        </div>
+        <div class="form-checkbox">
+            <input type="checkbox" id="terms" required>
+            <label for="terms">I agree to the terms and conditions</label>
+        </div>
+        <div id="registration-error" class="error-message"></div>
+        <button class="submit-btn" onclick="registerForEvent()">Submit</button>
+        <button class="close-btn" onclick="closeModal()">Close</button>
+    </div>
+
+    <!-- Status Message -->
+    <div id="statusMessage" style="display: none; position: fixed; bottom: 20px; right: 20px; padding: 10px; 
+        background-color: #f8f9fa; border: 1px solid #ddd; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        &copy; 2025 Event.io | User Dashboard
+    </footer>
+
+    <script>
+        // API URL - replace with your actual backend URL when deployed
+        const API_URL = 'http://localhost:3000/api';
+        
+        // Simulated user session (replace with actual login system)
+        const currentUser = {
+            name: "",
+            email: ""
+        };
+
+        // Function to show status messages
+        function showStatus(message, isError = false) {
+            const statusElement = document.getElementById("statusMessage");
+            statusElement.textContent = message;
+            statusElement.style.backgroundColor = isError ? "#ffdddd" : "#ddffdd";
+            statusElement.style.color = isError ? "#990000" : "#009900";
+            statusElement.style.display = "block";
+            
+            setTimeout(() => {
+                statusElement.style.display = "none";
+            }, 3000);
+        }
+
+        // Function to load events from MongoDB
+        async function loadEvents() {
+            try {
+                const response = await fetch(`${API_URL}/events`);
+                
+                if (!response.ok) {
+                    throw new Error(`Server responded with status: ${response.status}`);
+                }
+                
+                const events = await response.json();
+                console.log("Loaded events:", events);
+
+                let eventList = document.getElementById("eventList");
+                let noEventsMsg = document.getElementById("noEventsMsg");
+
+                eventList.innerHTML = "";
+                
+                if (events.length === 0) {
+                    noEventsMsg.style.display = "block";
+                    return;
+                } else {
+                    noEventsMsg.style.display = "none";
+                }
+
+                // If user is logged in, get their registered events
+                let userRegisteredEvents = [];
+                if (currentUser.email) {
+                    try {
+                        const userEventsResponse = await fetch(`${API_URL}/users/${currentUser.email}/events`);
+                        if (userEventsResponse.ok) {
+                            userRegisteredEvents = await userEventsResponse.json();
+                        }
+                    } catch (error) {
+                        console.error("Error fetching user events:", error);
+                    }
+                }
+
+                events.forEach(event => {
+                    try {
+                        console.log("Processing event:", event);
+
+                        if (!event.name || !event.date || !event.location || !event.desc || !event.maxParticipants) {
+                            console.error("Invalid event data:", event);
+                            return;
+                        }
+
+                        let eventCard = document.createElement("div");
+                        eventCard.classList.add("event-card");
+
+                        let countdownElementId = `countdown-${event._id}`;
+                        let organizerDetails = event.organizer || "Unknown Organizer";
+
+                        // Check if user is registered for this event
+                        let isRegistered = false;
+                        if (currentUser.email) {
+                            isRegistered = userRegisteredEvents.some(reg => 
+                                reg.eventId && reg.eventId._id === event._id
+                            );
+                        }
+
+                        eventCard.innerHTML = `
+                            <img src="${event.imageUrl}" alt="${event.name}">
+                            <h3>${event.name}</h3>
+                            <p><strong>Date:</strong> ${new Date(event.date).toLocaleDateString()}</p>
+                            <p><strong>Location:</strong> ${event.location}</p>
+                            <p>${event.desc}</p>
+                            <p><strong>Max Participants:</strong> ${event.maxParticipants}</p>
+                            <p><strong>Organized By:</strong> ${organizerDetails}</p>
+                            <p><strong>Time Left:</strong> <span id="${countdownElementId}"></span></p>
+                            ${
+                                isRegistered
+                                    ? `<button class="unregister-btn" onclick="unregister('${event._id}')">Unregister</button>`
+                                    : `<button class="register-btn" onclick="openModal('${event._id}', '${event.name}')">Register</button>`
+                            }
+                        `;
+                        eventList.appendChild(eventCard);
+
+                        startCountdown(event.date, countdownElementId);
+                    } catch (error) {
+                        console.error("Error processing event:", event, error);
+                    }
+                });
+            } catch (error) {
+                console.error("Error loading events:", error);
+                showStatus("Failed to load events: " + error.message, true);
+            }
+        }
+
+        function startCountdown(eventDate, countdownElementId) {
+            const countdownElement = document.getElementById(countdownElementId);
+            if (!countdownElement) return;
+
+            const updateCountdown = () => {
+                const now = new Date().getTime();
+                const eventTime = new Date(eventDate).getTime();
+                const timeLeft = eventTime - now;
+
+                if (timeLeft <= 0) {
+                    countdownElement.innerHTML = "Event has started!";
+                    return;
+                }
+
+                const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+                countdownElement.innerHTML = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+            };
+
+            const intervalId = setInterval(updateCountdown, 1000);
+            updateCountdown();
+            
+            countdownElement.dataset.intervalId = intervalId;
+        }
+
+        function openModal(eventId, eventName) {
+            const modal = document.getElementById("registrationModal");
+            document.getElementById("eventTitle").textContent = eventName;
+            document.getElementById("eventTitle").dataset.eventId = eventId;
+            document.getElementById("eventTitle").dataset.eventName = eventName;
+            modal.style.display = "block";
+            
+            if (currentUser) {
+                document.getElementById("name").value = currentUser.name || "";
+                document.getElementById("email").value = currentUser.email || "";
+            }
+        }
+
+        function closeModal() {
+            document.getElementById("registrationModal").style.display = "none";
+        }
+
+        async function registerForEvent() {
+            let name = document.getElementById("name").value;
+            let email = document.getElementById("email").value;
+            let phone = document.getElementById("phone").value;
+            let terms = document.getElementById("terms").checked;
+            let eventId = document.getElementById("eventTitle").dataset.eventId;
+            let eventName = document.getElementById("eventTitle").dataset.eventName;
+            let errorElement = document.getElementById("registration-error");
+        
+            // Clear previous errors
+            errorElement.textContent = "";
+            
+            if (!name || !email) {
+                errorElement.textContent = "Please fill in all required fields!";
+                return;
+            }
+            
+            if (!terms) {
+                errorElement.textContent = "You must agree to the terms and conditions";
+                return;
+            }
+        
+            try {
+                // First, check if the user is already registered for this event
+                const checkResponse = await fetch(`${API_URL}/users/check-registration?email=${encodeURIComponent(email)}&eventId=${eventId}`);
+                
+                if (checkResponse.ok) {
+                    const checkResult = await checkResponse.json();
+                    if (checkResult.isRegistered) {
+                        errorElement.textContent = "You are already registered for this event!";
+                        return;
+                    }
+                }
+        
+                // Register the user if they don't exist - Make sure to include email as userId
+                await fetch(`${API_URL}/users/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        name, 
+                        email, 
+                        phone,
+                        userId: email // Add this line to ensure userId is set to email
+                    })
+                });
+        
+                // Then register for the event
+                const response = await fetch(`${API_URL}/users/register-event`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        name, 
+                        email, 
+                        phone, 
+                        eventId, 
+                        eventName,
+                        userId: email // Add this line to ensure userId is set to email
+                    })
+                });
+        
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    
+                    // Handle specific error codes
+                    if (errorData.code === 'ALREADY_REGISTERED') {
+                        errorElement.textContent = "You are already registered for this event!";
+                        return;
+                    }
+                    
+                    throw new Error(errorData.message || `Server responded with status: ${response.status}`);
+                }
+        
+                // Update current user
+                currentUser.name = name;
+                currentUser.email = email;
+                currentUser.phone = phone;
+                
+                // Save to localStorage for persistence
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        
+                showStatus(`Thank you, ${name}! You have registered successfully.`);
+                closeModal();
+                loadEvents();
+            } catch (error) {
+                console.error("Error registering for event:", error);
+                errorElement.textContent = "Registration failed: " + error.message;
+            }
+        }
+
+        async function unregister(eventId) {
+            if (!currentUser.email) {
+                showStatus("Please login to unregister from events", true);
+                return;
+            }
+
+            if (!confirm("Are you sure you want to unregister from this event?")) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/users/unregister-event`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        userId: currentUser.email, 
+                        eventId: eventId 
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || `Server responded with status: ${response.status}`);
+                }
+
+                showStatus("You have successfully unregistered from the event.");
+                loadEvents();
+            } catch (error) {
+                console.error("Error unregistering from event:", error);
+                showStatus("Unregistration failed: " + error.message, true);
+            }
+        }
+
+        window.onload = function () {
+            // Load user from localStorage if available
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                try {
+                    const parsedUser = JSON.parse(savedUser);
+                    currentUser.name = parsedUser.name || "";
+                    currentUser.email = parsedUser.email || "";
+                } catch (e) {
+                    console.error("Error parsing saved user:", e);
+                }
+            }
+            
+            loadEvents();
+            setInterval(loadEvents, 30000);
+        };
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById("registrationModal");
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Get In Touch | Event.io</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="shortcut icon" href="../assets/favicon.ico" type="image/x-icon">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome for Icons -->
+  <script src="https://kit.fontawesome.com/a2e0e6b30d.js" crossorigin="anonymous"></script>
+  
+  <!-- Link to navbar CSS -->
+  <link rel="stylesheet" href="../CSS/navbar.css">
+
+  <style>
+    :root {
+      --primary-color: #4361ee;
+      --primary-light: rgba(67, 97, 238, 0.1);
+      --secondary-color: #3f37c9;
+      --success-color: #4cc9f0;
+      --warning-color: #f72585;
+      --danger-color: #ff4d6d;
+      --info-color: #4895ef;
+      --dark-color: #212529;
+      --light-color: #f8f9fa;
+      --border-color: #e9ecef;
+      --text-color: #495057;
+      --text-muted: #6c757d;
+      --gradient: linear-gradient(135deg, #4361ee, #3a0ca3);
+      --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      --card-border-radius: 12px;
+      --input-radius: 8px;
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--light-color);
+      color: var(--text-color);
+      line-height: 1.6;
+      background-image: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+      min-height: 100vh;
+    }
+
+    .page-header {
+      position: relative;
+      padding: 80px 0;
+      text-align: center;
+      background: var(--gradient);
+      color: white;
+      overflow: hidden;
+    }
+
+    .page-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('https://images.unsplash.com/photo-1511578314322-379afb476865?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.2;
+      z-index: 0;
+    }
+
+    .page-header .content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .page-header h1 {
+      font-size: 42px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .page-header p {
+      font-size: 18px;
+      max-width: 600px;
+      margin: 0 auto;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: -50px auto 80px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .contact-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 30px;
+      margin-bottom: 50px;
+    }
+
+    .contact-info {
+      background: white;
+      border-radius: var(--card-border-radius);
+      box-shadow: var(--box-shadow);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    .contact-form {
+      background: white;
+      border-radius: var(--card-border-radius);
+      box-shadow: var(--box-shadow);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-info::before, .contact-form::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: var(--gradient);
+    }
+
+    h2 {
+      color: var(--primary-color);
+      margin-bottom: 25px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 24px;
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 50px;
+      height: 3px;
+      background: var(--gradient);
+      border-radius: 3px;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 25px;
+    }
+
+    .info-icon {
+      width: 50px;
+      height: 50px;
+      background: var(--primary-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      color: var(--primary-color);
+      font-size: 20px;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .info-item:hover .info-icon {
+      transform: scale(1.1);
+      background: var(--primary-color);
+      color: white;
+      box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+
+    .info-content h3 {
+      font-size: 18px;
+      margin-bottom: 5px;
+      color: var(--dark-color);
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .info-content p {
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    form {
+      display: grid;
+      gap: 20px;
+    }
+
+    .form-group {
+      position: relative;
+    }
+
+    .input-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    form input, form textarea, form select {
+      width: 100%;
+      padding: 15px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--input-radius);
+      font-size: 16px;
+      transition: var(--transition);
+      background-color: #f8fafc;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    form input:focus, form textarea:focus, form select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+      background-color: white;
+    }
+
+    form button {
+      background: var(--gradient);
+      color: white;
+      padding: 15px 30px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--input-radius);
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    form button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+
+    .socials {
+      margin-top: 30px;
+    }
+
+    .socials h3 {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: var(--dark-color);
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .social-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary-color);
+      font-size: 18px;
+      transition: var(--transition);
+    }
+
+    .social-icon:hover {
+      transform: translateY(-3px);
+      background: var(--gradient);
+      color: white;
+      box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+
+    .success-message {
+      display: none;
+      background-color: rgba(76, 201, 240, 0.1);
+      color: var(--success-color);
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: center;
+      font-weight: 500;
+      border-left: 4px solid var(--success-color);
+    }
+
+    .error-message {
+      display: none;
+      background-color: rgba(255, 77, 109, 0.1);
+      color: var(--danger-color);
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: center;
+      font-weight: 500;
+      border-left: 4px solid var(--danger-color);
+    }
+
+    .map-container {
+      width: 100%;
+      border-radius: var(--card-border-radius);
+      overflow: hidden;
+      box-shadow: var(--box-shadow);
+      margin-bottom: 50px;
+    }
+
+    .map-container iframe {
+      width: 100%;
+      height: 400px;
+      border: none;
+    }
+
+    .faq-section {
+      background: white;
+      border-radius: var(--card-border-radius);
+      box-shadow: var(--box-shadow);
+      padding: 40px;
+      margin-bottom: 50px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .faq-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: var(--gradient);
+    }
+
+    .faq-item {
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 20px;
+    }
+
+    .faq-item:last-child {
+      margin-bottom: 0;
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .faq-question {
+      font-weight: 600;
+      color: var(--dark-color);
+      margin-bottom: 10px;
+      font-size: 18px;
+      font-family: 'Montserrat', sans-serif;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .faq-question:hover {
+      color: var(--primary-color);
+    }
+
+    .faq-answer {
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .newsletter-section {
+      background: white;
+      border-radius: var(--card-border-radius);
+      box-shadow: var(--box-shadow);
+      padding: 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 50px;
+    }
+
+    .newsletter-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: var(--gradient);
+    }
+
+    .newsletter-form {
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .newsletter-form input {
+      flex: 1;
+      padding: 15px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--input-radius);
+      font-size: 16px;
+      transition: var(--transition);
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .newsletter-form input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+    }
+
+    .newsletter-form button {
+      background: var(--gradient);
+      color: white;
+      padding: 0 20px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--input-radius);
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .newsletter-form button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+
+    footer {
+      background: var(--dark-color);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 50px;
+    }
+
+    @media (max-width: 992px) {
+      .contact-wrapper {
+        grid-template-columns: 1fr;
+      }
+      
+      .page-header h1 {
+        font-size: 36px;
+      }
+      
+      .page-header p {
+        font-size: 16px;
+      }
+      
+      .input-group {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        margin-top: -30px;
+      }
+      
+      .page-header {
+        padding: 60px 0;
+      }
+      
+      .page-header h1 {
+        font-size: 30px;
+      }
+      
+      .contact-info, .contact-form, .faq-section, .newsletter-section {
+        padding: 30px 20px;
+      }
+      
+      .newsletter-form {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-logo">
+        <p>Event.io</p>
+    </div>
+    <div class="nav-content">
+        <a href="./index.html">Home</a>
+    </div>
+    <div class="nav-content">
+        <a href="./admin.html">Create Event</a>
+    </div>
+    <div class="nav-content">
+        <a href="./user.html">View Events</a>
+    </div>
+    <div class="nav-content">
+        <a href="./index.html#about">About</a>
+    </div>
+    <div class="nav-content">
+        <a href="./contact.html" class="active">Contact</a>
+    </div>
+    <div class="nav-signup">
+        <a href="./Signup.html">Register</a>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="content">
+      <h1>Get In Touch With Us</h1>
+      <p>Have questions about our event management platform? We're here to help you create unforgettable experiences.</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="contact-wrapper">
+      <div class="contact-info">
+        <h2>Contact Information</h2>
+        
+        <div class="info-item">
+          <div class="info-icon">
+            <i class="fas fa-map-marker-alt"></i>
+          </div>
+          <div class="info-content">
+            <h3>Our Location</h3>
+            <p>Event.io Headquarters<br>Kongu Engineering College<br>Perundurai, Erode<br>Tamil Nadu 638060</p>
+          </div>
+        </div>
+        
+        <div class="info-item">
+          <div class="info-icon">
+            <i class="fas fa-phone-alt"></i>
+          </div>
+          <div class="info-content">
+            <h3>Call Us</h3>
+            <p>+91 98765 43210<br>+91 87654 32109</p>
+          </div>
+        </div>
+        
+        <div class="info-item">
+          <div class="info-icon">
+            <i class="fas fa-envelope"></i>
+          </div>
+          <div class="info-content">
+            <h3>Email Us</h3>
+            <p>support@event.io<br>info@event.io</p>
+          </div>
+        </div>
+        
+        <div class="info-item">
+          <div class="info-icon">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="info-content">
+            <h3>Working Hours</h3>
+            <p>Monday - Friday: 9:00 AM - 6:00 PM<br>Saturday: 10:00 AM - 2:00 PM<br>Sunday: Closed</p>
+          </div>
+        </div>
+        
+        <div class="socials">
+          <h3>Connect With Us</h3>
+          <div class="social-icons">
+            <a href="#" class="social-icon">
+              <i class="fab fa-facebook-f"></i>
+            </a>
+            <a href="#" class="social-icon">
+              <i class="fab fa-twitter"></i>
+            </a>
+            <a href="#" class="social-icon">
+              <i class="fab fa-instagram"></i>
+            </a>
+            <a href="#" class="social-icon">
+              <i class="fab fa-linkedin-in"></i>
+            </a>
+            <a href="#" class="social-icon">
+              <i class="fab fa-youtube"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="contact-form">
+        <div id="successMessage" class="success-message">
+          <i class="fas fa-check-circle"></i> Thank you for your message! We'll get back to you within 24 hours.
+        </div>
+        
+        <div id="errorMessage" class="error-message">
+          <i class="fas fa-exclamation-circle"></i> There was an error sending your message. Please try again.
+        </div>
+        
+        <h2>Send Us a Message</h2>
+        <form id="contactForm">
+          <div class="input-group">
+            <div class="form-group">
+              <input type="text" id="name" name="name" placeholder="Your Name" required>
+            </div>
+            <div class="form-group">
+              <input type="email" id="email" name="email" placeholder="Your Email" required>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <input type="text" id="subject" name="subject" placeholder="Subject" required>
+          </div>
+          
+          <div class="form-group">
+            <select id="inquiry" name="inquiry">
+              <option value="">Select Inquiry Type</option>
+              <option value="general">General Inquiry</option>
+              <option value="support">Technical Support</option>
+              <option value="billing">Billing Question</option>
+              <option value="partnership">Partnership Opportunity</option>
+              <option value="feedback">Feedback</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <textarea id="message" name="message" rows="5" placeholder="Your Message" required></textarea>
+          </div>
+          
+          <div class="form-group">
+            <input type="file" id="attachment" name="attachment">
+          </div>
+          
+          <button type="submit">Send Message <i class="fas fa-paper-plane"></i></button>
+        </form>
+      </div>
+    </div>
+    
+    <div class="map-container">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3915.2856862479064!2d77.60574007454847!3d11.097680889188966!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba907b0424e3b8d%3A0xadce3ea6f33e07c7!2sKongu%20Engineering%20College!5e0!3m2!1sen!2sin!4v1651234567890!5m2!1sen!2sin" allowfullscreen="" loading="lazy"></iframe>
+    </div>
+    
+    <div class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      
+      <div class="faq-item">
+        <div class="faq-question">
+          How do I create an event on Event.io? <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          Creating an event on Event.io is simple! Just sign up for an account, click on "Create Event" in your dashboard, and follow the step-by-step process. You'll be able to add event details, upload images, set ticket prices, and publish your event in minutes.
+        </div>
+      </div>
+      
+      <div class="faq-item">
+        <div class="faq-question">
+          What payment methods do you accept? <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          Event.io supports various payment methods including credit/debit cards, net banking, UPI, and digital wallets. All payments are processed securely through our trusted payment gateways, ensuring your financial information remains safe.
+        </div>
+      </div>
+      
+      <div class="faq-item">
+        <div class="faq-question">
+          Can I get a refund for my ticket? <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          Refund policies are set by event organizers. You can find the specific refund policy for each event on the event details page. If you need to request a refund, please contact the event organizer directly through the contact information provided on the event page.
+        </div>
+      </div>
+      
+      <div class="faq-item">
+        <div class="faq-question">
+          How do I become an event organizer? <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          Anyone can become an event organizer on Event.io! Simply create an account, verify your email, and complete your organizer profile. Once approved, you'll have access to our event creation tools and can start hosting your own events.
+        </div>
+      </div>
+      
+      <div class="faq-item">
+        <div class="faq-question">
+          What kind of events can I host on Event.io? <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          Event.io supports a wide range of events including conferences, workshops, seminars, concerts, festivals, sports events, fundraisers, and more. Our platform is designed to accommodate both in-person and virtual events of any size.
+        </div>
+      </div>
+    </div>
+    
+    <div class="newsletter-section">
+      <h2>Subscribe to Our Newsletter</h2>
+      <p>Stay updated with the latest events, features, and promotions from Event.io.</p>
+      <form class="newsletter-form">
+        <input type="email" placeholder="Your Email Address" required>
+        <button type="submit">Subscribe <i class="fas fa-arrow-right"></i></button>
+      </form>
+    </div>
+  </div>
+  
+  <footer>
+    &copy; 2025 Event.io | All Rights Reserved | <a href="#" style="color: #4361ee;">Privacy Policy</a> | <a href="#" style="color: #4361ee;">Terms of Service</a>
+  </footer>
+  
+  <script>
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // Get form values
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const subject = document.getElementById('subject').value;
+      const inquiry = document.getElementById('inquiry').value;
+      const message = document.getElementById('message').value;
+      
+      // In a real application, you would send this data to your server
+      // For now, we'll just simulate a successful submission
+      
+      // Show success message
+      document.getElementById('successMessage').style.display = 'block';
+      
+      // Reset form
+      this.reset();
+      
+      // Hide success message after 5 seconds
+      setTimeout(() => {
+        document.getElementById('successMessage').style.display = 'none';
+      }, 5000);
+    });
+    
+    // FAQ toggle functionality
+    const faqQuestions = document.querySelectorAll('.faq-question');
+    
+    faqQuestions.forEach(question => {
+      question.addEventListener('click', () => {
+        const answer = question.nextElementSibling;
+        const icon = question.querySelector('i');
+        
+        if (answer.style.display === 'block') {
+          answer.style.display = 'none';
+          icon.className = 'fas fa-chevron-down';
+        } else {
+          answer.style.display = 'block';
+          icon.className = 'fas fa-chevron-up';
+        }
+      });
+    });
+    
+    // Hide all FAQ answers initially
+    document.querySelectorAll('.faq-answer').forEach(answer => {
+      answer.style.display = 'none';
+    });
+    
+    // Newsletter form submission
+    document.querySelector('.newsletter-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const email = this.querySelector('input').value;
+      
+      // In a real application, you would send this data to your server
+      // For now, we'll just show an alert
+      
+      alert(`Thank you for subscribing with ${email}! You'll receive our newsletter soon.`);
+      
+      // Reset form
+      this.reset();
+    });
+  </script>
+</body>
+</html>
