@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 
 const UserSchema = new mongoose.Schema({
     name: {
@@ -9,6 +10,15 @@ const UserSchema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true
+    },
+    username: {
+        type: String,
+        required: true,
+        unique: true
+    },
+    password: {
+        type: String,
+        required: true
     },
     registeredEvents: [{
         eventId: {
@@ -27,6 +37,18 @@ const UserSchema = new mongoose.Schema({
     }
 });
 
+// Hash password before saving
+UserSchema.pre('save', async function(next) {
+    if (!this.isModified('password')) return next();
+    this.password = await bcrypt.hash(this.password, 10);
+    next();
+});
+
+// Compare password method
+UserSchema.methods.comparePassword = async function(candidatePassword) {
+    return bcrypt.compare(candidatePassword, this.password);
+};
+
 // Find or create a user
 UserSchema.statics.findOrCreate = async function(userData) {
     try {
@@ -36,7 +58,6 @@ UserSchema.statics.findOrCreate = async function(userData) {
             user = new this(userData);
             await user.save();
         } else if (userData.name && user.name !== userData.name) {
-            // Update name if it has changed
             user.name = userData.name;
             await user.save();
         }

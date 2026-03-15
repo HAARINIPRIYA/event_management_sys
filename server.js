@@ -4,16 +4,19 @@ const cors = require('cors');
 const path = require('path');
 const multer = require('multer');
 const fs = require('fs');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const Event = require('./models/Event');
 const User = require('./models/User');
 require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key-change-in-production';
 
 // Middleware
 app.use(cors({
-    origin: '*', // Allow all origins for development
+    origin: '*',
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
@@ -29,20 +32,17 @@ const connectWithRetry = async () => {
     while (retries < maxRetries) {
         try {
             await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/eventManagement', {
-                useNewUrlParser: true,
-                useUnifiedTopology: true,
-                serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of 30s
+                serverSelectionTimeoutMS: 5000,
             });
             console.log('MongoDB connected successfully');
             
-            // Add connection error handler
             mongoose.connection.on('error', (err) => {
                 console.error('MongoDB connection error:', err);
                 console.log('Attempting to reconnect to MongoDB...');
-                setTimeout(connectWithRetry, 5000); // Retry after 5 seconds
+                setTimeout(connectWithRetry, 5000);
             });
 
-            break; // Exit the loop if connection is successful
+            break;
         } catch (err) {
             retries += 1;
             console.error(`MongoDB connection attempt ${retries} failed:`, err.message);
@@ -52,7 +52,6 @@ const connectWithRetry = async () => {
                 process.exit(1);
             }
             
-            // Wait for 5 seconds before retrying
             await new Promise(resolve => setTimeout(resolve, 5000));
         }
     }
@@ -78,7 +77,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({ 
     storage: storage,
-    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+    limits: { fileSize: 5 * 1024 * 1024 },
     fileFilter: function(req, file, cb) {
         const allowedTypes = /jpeg|jpg|png|gif/;
         const ext = allowedTypes.test(path.extname(file.originalname).toLowerCase());
@@ -92,10 +91,90 @@ const upload = multer({
     }
 });
 
+// Auth Routes
+app.post('/api/auth/login', async (req, res) => {
+    try {
+        const { username, password } = req.body;
+
+        if (!username || !password) {
+            return res.status(400).json({ message: 'Username and password are required' });
+        }
+
+        const user = await User.findOne({ username });
+        if (!user) {
+            return res.status(401).json({ message: 'Invalid credentials' });
+        }
+
+        const isMatch = await user.comparePassword(password);
+        if (!isMatch) {
+            return res.status(401).json({ message: 'Invalid credentials' });
+        }
+
+        const token = jwt.sign(
+            { userId: user._id, username: user.username },
+            JWT_SECRET,
+            { expiresIn: '24h' }
+        );
+
+        res.json({
+            message: 'Login successful',
+            token,
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                username: user.username
+            }
+        });
+    } catch (error) {
+        console.error('Login error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+app.post('/api/users/register', async (req, res) => {
+    try {
+        const { name, email, username, password } = req.body;
+        
+        if (!name || !email || !username || !password) {
+            return res.status(400).json({ message: 'Name, email, username and password are required' });
+        }
+
+        if (password.length < 6) {
+            return res.status(400).json({ message: 'Password must be at least 6 characters' });
+        }
+        
+        const userData = { name, email, username, password };
+        const user = await User.findOrCreate(userData);
+        
+        const token = jwt.sign(
+            { userId: user._id, username: user.username },
+            JWT_SECRET,
+            { expiresIn: '24h' }
+        );
+
+        res.status(201).json({ 
+            message: 'User registered successfully',
+            token,
+            user: {
+                name: user.name,
+                email: user.email,
+                username: user.username,
+                id: user._id
+            }
+        });
+    } catch (error) {
+        console.error('Error registering user:', error);
+        if (error.code === 11000) {
+            return res.status(400).json({ message: 'Username or email already exists' });
+        }
+        res.status(500).json({ message: error.message });
+    }
+});
+
 // Create event route
 app.post('/api/direct-events', upload.single('image'), async (req, res) => {
     try {
-        // Check connection status
         if (mongoose.connection.readyState !== 1) {
             return res.status(503).json({ 
                 message: 'Network error: Please check your internet connection and server status' 
@@ -104,17 +183,14 @@ app.post('/api/direct-events', upload.single('image'), async (req, res) => {
         
         const { name, date, location, desc, maxParticipants, organizer } = req.body;
         
-        // Validate required fields
         if (!name || !date || !location || !desc || !maxParticipants) {
             return res.status(400).json({ message: 'All fields are required' });
         }
         
-        // Ensure we have an image
         if (!req.file) {
             return res.status(400).json({ message: 'Event image is required' });
         }
         
-        // Create the event
         const newEvent = new Event({
             name,
             date,
@@ -126,7 +202,6 @@ app.post('/api/direct-events', upload.single('image'), async (req, res) => {
             participants: []
         });
         
-        // Save to database
         const savedEvent = await newEvent.save();
         
         res.status(201).json({ 
@@ -142,30 +217,6 @@ app.post('/api/direct-events', upload.single('image'), async (req, res) => {
 // Routes
 app.use('/api/events', require('./routes/eventRoutes'));
 
-// User routes
-app.post('/api/users/register', async (req, res) => {
-    try {
-        const { name, email } = req.body;
-        
-        if (!name || !email) {
-            return res.status(400).json({ message: 'Name and email are required' });
-        }
-        
-        const user = await User.findOrCreate({ name, email });
-        res.status(201).json({ 
-            message: 'User registered successfully',
-            user: {
-                name: user.name,
-                email: user.email,
-                id: user._id
-            }
-        });
-    } catch (error) {
-        console.error('Error registering user:', error);
-        res.status(500).json({ message: error.message });
-    }
-});
-
 // Register user for an event
 app.post('/api/users/register-event', async (req, res) => {
     try {
@@ -175,13 +226,10 @@ app.post('/api/users/register-event', async (req, res) => {
             return res.status(400).json({ message: 'All fields are required' });
         }
         
-        // First, ensure the user exists
         const user = await User.findOrCreate({ name, email });
         
-        // Then register for the event in the User collection
         await User.registerForEvent(email, { eventId, eventName });
         
-        // Also register in the Event collection - fix the parameter format
         await Event.registerParticipant(eventId, email);
         
         res.status(201).json({ 
@@ -210,10 +258,8 @@ app.post('/api/users/unregister-event', async (req, res) => {
             return res.status(400).json({ message: 'Email and event ID are required' });
         }
         
-        // Unregister from User collection
         await User.unregisterFromEvent(email, eventId);
         
-        // Also unregister from Event collection
         await Event.cancelRegistration(eventId, email);
         
         res.json({ message: 'Successfully unregistered from event' });
@@ -249,7 +295,6 @@ app.get('/api/users/:email/events', async (req, res) => {
 // Get all events
 app.get('/api/direct-events', async (req, res) => {
     try {
-        // Check connection status
         if (mongoose.connection.readyState !== 1) {
             return res.status(503).json({ 
                 message: 'Network error: Please check your internet connection and server status' 
@@ -267,7 +312,6 @@ app.get('/api/direct-events', async (req, res) => {
 // Get single event
 app.get('/api/direct-events/:id', async (req, res) => {
     try {
-        // Check connection status
         if (mongoose.connection.readyState !== 1) {
             return res.status(503).json({ 
                 message: 'Network error: Please check your internet connection and server status' 
@@ -288,11 +332,9 @@ app.get('/api/direct-events/:id', async (req, res) => {
     }
 });
 
-// Direct routes for editing and deleting events
 // Edit event route
 app.patch('/api/direct-events/:id', upload.single('image'), async (req, res) => {
     try {
-        // Check connection status
         if (mongoose.connection.readyState !== 1) {
             return res.status(503).json({ 
                 message: 'Network error: Please check your internet connection and server status' 
@@ -302,15 +344,12 @@ app.patch('/api/direct-events/:id', upload.single('image'), async (req, res) => 
         const { id } = req.params;
         const updateData = req.body;
         
-        // Validate if event exists
         const event = await Event.findById(id);
         if (!event) {
             return res.status(404).json({ message: 'Event not found' });
         }
         
-        // If a new image is uploaded, update the imageUrl
         if (req.file) {
-            // Delete the old image if it exists
             if (event.imageUrl) {
                 try {
                     const oldImagePath = event.imageUrl.split('/uploads/')[1];
@@ -325,11 +364,9 @@ app.patch('/api/direct-events/:id', upload.single('image'), async (req, res) => 
                 }
             }
             
-            // Set the new image URL
             updateData.imageUrl = `http://localhost:${PORT}/uploads/${req.file.filename}`;
         }
         
-        // Update the event
         const updatedEvent = await Event.findByIdAndUpdate(
             id,
             { ...updateData, lastUpdated: new Date() },
@@ -349,7 +386,6 @@ app.patch('/api/direct-events/:id', upload.single('image'), async (req, res) => 
 // Delete event route
 app.delete('/api/direct-events/:id', async (req, res) => {
     try {
-        // Check connection status
         if (mongoose.connection.readyState !== 1) {
             return res.status(503).json({ 
                 message: 'Network error: Please check your internet connection and server status' 
@@ -358,13 +394,11 @@ app.delete('/api/direct-events/:id', async (req, res) => {
         
         const { id } = req.params;
         
-        // Find the event to get image URL before deletion
         const event = await Event.findById(id);
         if (!event) {
             return res.status(404).json({ message: 'Event not found' });
         }
         
-        // Delete associated image file if it exists
         if (event.imageUrl) {
             try {
                 const imagePath = event.imageUrl.split('/uploads/')[1];
@@ -377,11 +411,9 @@ app.delete('/api/direct-events/:id', async (req, res) => {
                 }
             } catch (err) {
                 console.error('Error deleting image file:', err);
-                // Continue with event deletion even if image deletion fails
             }
         }
         
-        // Delete the event from database
         await Event.findByIdAndDelete(id);
         
         res.json({ message: 'Event deleted successfully' });
@@ -433,7 +465,6 @@ app.get('/api/users/check-registration', async (req, res) => {
 app.use((err, req, res, next) => {
     console.error(err.stack);
     
-    // Handle multer errors
     if (err instanceof multer.MulterError) {
         if (err.code === 'LIMIT_FILE_SIZE') {
             return res.status(400).json({ message: 'File is too large. Maximum size is 5MB.' });
