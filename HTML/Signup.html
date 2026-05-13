@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Signup</title>
-    <link rel="stylesheet" href="../CSS/Signup.css">
-    <link rel="stylesheet" href="../CSS/navbar.css">
+    <link rel="stylesheet" href="/css/Signup.css">
+    <link rel="stylesheet" href="/css/navbar.css">
 </head>
 
 <body>
@@ -94,16 +94,17 @@
                 password: document.getElementById("password").value,
             };
             try {
-                const response = await fetch("http://localhost:3000/api/auth/login", {
+                const response = await fetch("/api/auth/login", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(formData),
                 });
                 const result = await response.json();
                 if (response.ok) {
+                    localStorage.setItem('authToken', result.token);
                     alert(result.message);
                     // Redirect to home page after successful login
-                    window.location.href = "index.html";
+                    window.location.href = "/index.html";
                 } else {
                     alert(result.message);
                 }
@@ -128,7 +129,7 @@
                 return;
             }
             try {
-                const response = await fetch("http://localhost:3000/api/users/register", {
+                const response = await fetch("/api/users/register", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(formData),

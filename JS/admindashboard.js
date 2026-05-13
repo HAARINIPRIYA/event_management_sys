@@ -248,7 +248,7 @@ async function loadUsers() {
         if (userErrorMessage) userErrorMessage.style.display = 'none';
         
         // Fetch users from the API
-        const response = await fetch(`${API_URL}/events/users/all?page=${currentPage}&limit=10`);
+        const response = await fetch(`${API_URL}/users/all?page=${currentPage}&limit=10`);
         
         if (!response.ok) {
             throw new Error(`Server responded with status: ${response.status}`);
